@@ -6,14 +6,19 @@ og SMP (HTTPS). Ingen API-nøkkel, ingen registrering, ingen avtale med noen.
 Teknisk spike for e-fakturaplikten i **bokføringsloven § 10 annet ledd**
 (lov 19. juni 2026 nr. 39), som trer i kraft **1. januar 2027**.
 
-**Status: verifisert live 2026-07-27.** 116 enhetstester grønne, ruff og mypy
-strict rene, hele kjeden kjørt ende-til-ende mot ekte DNS på 38 reelle
+**Status: verifisert live 2026-07-27, i drift siden.** 117 enhetstester grønne, ruff og
+mypy strict rene, hele kjeden kjørt ende-til-ende mot ekte DNS på 38 reelle
 Oslo-selskaper.
 
-Én ting er *ikke* live-verifisert: HTTP-kallene mot Brreg og SMP. De er
-enhetstestet mot `httpx.MockTransport`, og API-kontrakten er bekreftet mot
-Brregs eget endepunkt — men selve klientkallet er ikke kjørt mot nett. Kjør
-`pytest -m live` én gang lokalt før du stoler på det.
+HTTP-kallene mot Brreg og SMP sto her som ikke live-verifisert. Driften har verifisert
+dem: per 2026-11-22 har radaren gått 92 runder (75 med bare DNS, 17 med SMP) uten én
+feil eller forkastet kjøring. SMP-svaret er lest og tolket for alle 32 som kan motta
+(sist 2026-11-22), og Brreg-berikelsen hentet data for alle 38 den 2026-11-01. Etter
+første runde er tre statusendringer fanget: to nye registreringer og én avregistrering.
+`pytest -m live` er fortsatt den raske sjekken lokalt.
+
+Spiken avsluttes i januar 2027. Rundene går over nyttår, så overgangen til plikten
+kommer med i historikken, og deretter arkiveres repoet.
 
 ---
 

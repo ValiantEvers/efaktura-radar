@@ -21,7 +21,7 @@ Les `README.md`.
 
 ## Bygg / verifisering
 - Python 3.13; `dnspython` + `httpx`. `python -m venv .venv` → `pip install -e .`
-- `pytest -m "not live"` er standard (116 tester per 2026-07-28, ingen nettverk);
+- `pytest -m "not live"` er standard (117 tester per 2026-11-29, ingen nettverk);
   `pytest -m live` krever ekte DNS og kjøres bevisst/lokalt. HTTP-klientene mot Brreg/SMP
-  er mock-testet, ikke live-verifisert (se README).
+  er mock-testet i suiten og verifisert i driften (Actions-rundene, se README «Status»).
 - `ruff check .` og `mypy --strict` skal være rene. CI: `ci.yml`.
