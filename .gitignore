@@ -8,6 +8,7 @@ __pycache__/
 !tests/fixtures/*.csv
 !eksempel/*.csv
 !data/*.csv
+!data/foer-og-etter/*.csv
 # Basen ligger i data/ og skal committes — men aldri WAL-sidefilene.
 *.db-wal
 *.db-shm

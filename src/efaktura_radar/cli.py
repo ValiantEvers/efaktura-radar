@@ -8,6 +8,9 @@
 
     # Bare DNS — raskt sveip, ingen belastning på tredjeparts SMP-er
     efaktura-radar batch kunder.csv --kun-dns --ut resultat.csv
+
+    # Samme utvalg som i «før»-målingen, målt på nytt og sammenlignet
+    efaktura-radar foer-etter maal etter
 """
 
 from __future__ import annotations
@@ -23,6 +26,17 @@ from .check import Status, check, check_many
 from .doctypes import INVOICE
 from .monitor import digest, format_digest, run_once
 from .notify import notify, sink_from_env
+from .panel import (
+    DEFAULT_DIR,
+    DEFAULT_SAMPLE_SIZE,
+    DEFAULT_SEED,
+    MAIN_NAMESERVERS,
+    SECOND_NAMESERVERS,
+    PanelError,
+    run_draw,
+    run_round,
+    run_stability,
+)
 from .sml import EC_SUNSET, legacy_hostname, naptr_hostname, participant_id
 from .store import Store
 
@@ -259,6 +273,69 @@ def _cmd_status(args: argparse.Namespace) -> int:
     return 0
 
 
+def _percent(share: float) -> str:
+    return f"{share * 100:.1f}".replace(".", ",")
+
+
+def _cmd_foer_etter(args: argparse.Namespace) -> int:
+    """Before/after panel. Exit code 3: the round was discarded, nothing stored."""
+    try:
+        return int(args.steg(args))
+    except PanelError as exc:
+        print(f"STOPPET: {exc}", file=sys.stderr)
+        return 3
+
+
+def _step_trekk(args: argparse.Namespace) -> int:
+    meta = run_draw(
+        args.register, args.mappe, source_date=args.registerdato, n=args.antall, seed=args.seed
+    )
+    print(
+        f"Trakk {meta['n']} av {meta['population_size']} selskaper (seed {meta['seed']}). "
+        f"Skrev {args.mappe / 'utvalg.csv'}",
+        file=sys.stderr,
+    )
+    return 0
+
+
+def _step_maal(args: argparse.Namespace) -> int:
+    summary = run_round(
+        args.runde,
+        args.mappe,
+        controls=args.kontroller,
+        nameservers=args.navnetjener,
+        workers=args.parallell,
+    )
+    low, high = summary["ci95"]
+    print(
+        f"Registrert i Peppol: {_percent(summary['share'])} % "
+        f"(95 % intervall {_percent(low)} til {_percent(high)}), "
+        f"{summary['registered']} av {summary['registered'] + summary['not_registered']}. "
+        f"Ukjent: {summary['unknown']}."
+    )
+    paired = summary.get("comparison")
+    if paired:
+        low, high = paired["change_ci95"]
+        print(
+            f"Endring for de samme selskapene: {_percent(paired['change'])} prosentpoeng "
+            f"(95 % intervall {_percent(low)} til {_percent(high)}). "
+            f"Nye: {paired['new']}, tapt: {paired['lost']}, uendret: "
+            f"{paired['unchanged_registered'] + paired['unchanged_not_registered']}."
+        )
+    return 0
+
+
+def _step_stabilitet(args: argparse.Namespace) -> int:
+    summary = run_stability(
+        args.runde, args.mappe, n=args.antall, nameservers=args.navnetjener
+    )
+    print(
+        f"{summary['same']} av {summary['n']} ga samme svar, {summary['different']} ulikt, "
+        f"{summary['unknown']} ukjent."
+    )
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="efaktura-radar",
@@ -325,6 +402,36 @@ def main(argv: list[str] | None = None) -> int:
     diff.set_defaults(func=_cmd_endringer)
 
     _with_db(sub.add_parser("status", help="fordeling og dekning")).set_defaults(func=_cmd_status)
+
+    # --- before/after panel ----------------------------------------------
+    panel = sub.add_parser("foer-etter", help="mål det samme utvalget før og etter nyttår 2027")
+    steps = panel.add_subparsers(dest="stegnavn", required=True)
+
+    def _step(name: str, text: str) -> argparse.ArgumentParser:
+        sp = steps.add_parser(name, help=text)
+        sp.add_argument("--mappe", type=Path, default=DEFAULT_DIR)
+        sp.set_defaults(func=_cmd_foer_etter)
+        return sp
+
+    draw = _step("trekk", "trekk utvalget fra hele Enhetsregisteret (gjøres én gang)")
+    draw.add_argument("--register", type=Path, required=True, help="enheter.csv.gz fra Brreg")
+    draw.add_argument("--registerdato", required=True, help="når registerfila ble publisert")
+    draw.add_argument("--antall", type=int, default=DEFAULT_SAMPLE_SIZE)
+    draw.add_argument("--seed", type=int, default=DEFAULT_SEED)
+    draw.set_defaults(steg=_step_trekk)
+
+    take = _step("maal", "slå opp utvalget; «etter» sammenlignes med «foer»")
+    take.add_argument("runde", choices=("foer", "etter"))
+    take.add_argument("--kontroller", type=Path, default=Path("data/status.csv"))
+    take.add_argument("--navnetjener", nargs="+", default=list(MAIN_NAMESERVERS))
+    take.add_argument("--parallell", type=int, default=30)
+    take.set_defaults(steg=_step_maal)
+
+    again = _step("stabilitet", "gjenta et tilfeldig delutvalg via en annen navnetjener")
+    again.add_argument("runde", choices=("foer", "etter"))
+    again.add_argument("--antall", type=int, default=300)
+    again.add_argument("--navnetjener", nargs="+", default=list(SECOND_NAMESERVERS))
+    again.set_defaults(steg=_step_stabilitet)
 
     args = parser.parse_args(argv)
     return int(args.func(args))
