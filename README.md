@@ -31,6 +31,23 @@ akkurat faktura. Tallet gjelder bare aksjeselskaper i Merverdiavgiftsregisteret,
 bokføringspliktige. Og selskaper melder seg inn og ut hele tiden, så forskjellen fra
 desember til januar kan ikke uten videre kalles en virkning av plikten.
 
+**Kontrollmåling før nyttår (planlagt).** De samme 5 000 skal slås opp én gang til 30. eller
+31. desember 2026, før plikten gjelder. Det viser hvor mye tallet flytter seg på en uke uten
+ny plikt. En uke i jula er ikke en vanlig måned, så det blir en pekepinn og ikke en fasit.
+Resultatet legges i `data/foer-og-etter-kontroll/`. I den mappa betyr «etter»
+kontrollmålingen, ikke januar.
+
+**Selskaper som forsvinner.** Regelen er skrevet 2026-12-24, før svaret er kjent:
+
+- **Hovedtallet** gjelder alle 5 000 slik de ble trukket, også dem som i januar er slettet,
+  konkurs, under avvikling eller ute av Merverdiavgiftsregisteret.
+- **Ved siden av** vises tallet for bare dem som fortsatt oppfyller kravene til utvalget i
+  januar. Der står det også hvor mange av de avregistrerte som ikke lenger oppfyller dem.
+
+Utslaget er trolig lite. I registerfila fra 2026-12-24 har 312 av de 222 603 selskapene
+begynt avvikling de siste 30 dagene. Det svarer til rundt 7 av 5 000 i måneden. Konkurser,
+fusjoner og utmeldinger fra Merverdiavgiftsregisteret kommer i tillegg og er ikke anslått.
+
 **Hva som gjelder** (kilder lest 2026-12-24, mer under [Rettslig grunnlag](#rettslig-grunnlag)):
 
 - **Sende: fra 1. januar 2027**, til bokføringspliktige kjøpere «som er registrert i

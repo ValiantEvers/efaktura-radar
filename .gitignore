@@ -9,6 +9,7 @@ __pycache__/
 !eksempel/*.csv
 !data/*.csv
 !data/foer-og-etter/*.csv
+!data/foer-og-etter-kontroll/*.csv
 # Basen ligger i data/ og skal committes — men aldri WAL-sidefilene.
 *.db-wal
 *.db-shm

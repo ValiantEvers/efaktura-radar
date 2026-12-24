@@ -5,3 +5,4 @@ data/*.db-shm binary
 # CSV-ene skal diffe rent i GitHub-grensesnittet.
 data/*.csv text eol=lf
 data/foer-og-etter/* text eol=lf
+data/foer-og-etter-kontroll/* text eol=lf
