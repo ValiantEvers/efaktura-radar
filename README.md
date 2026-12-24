@@ -6,7 +6,83 @@ og SMP (HTTPS). Ingen API-nøkkel, ingen registrering, ingen avtale med noen.
 Teknisk spike for e-fakturaplikten i **bokføringsloven § 10 annet ledd**
 (lov 19. juni 2026 nr. 39), som trer i kraft **1. januar 2027**.
 
-**Status: verifisert live 2026-07-27, i drift siden.** 117 enhetstester grønne, ruff og
+## Før og etter 1. januar 2027
+
+Fra nyttår må bokføringspliktige virksomheter sende e-faktura til dem som kan ta imot.
+Hvor mange kan det, før og etter?
+
+| | Registrert i Peppol | 95 % intervall |
+|---|---|---|
+| **Før**, målt 2026-12-24 | **79,2 %** (3 961 av 5 000) | 78,1 til 80,3 % |
+| **Etter** | måles i slutten av januar 2027 | |
+
+**Slik er det målt.** Utvalget er 5 000 tilfeldige aksjeselskaper som står i
+Merverdiavgiftsregisteret og ikke er konkurs eller under avvikling eller oppløsning. De er
+trukket fra 221 253 slike selskaper i Enhetsregisterets åpne fil fra 2026-12-24. Hvert
+selskap er slått opp i Peppols register (SML) med DNS. Alle 5 000 oppslag ga et svar.
+I januar blir de samme 5 000 slått opp på nytt og sammenlignet ett for ett.
+
+Av de 3 961 registrerte ligger 3 751 (94,7 %) på ELMA og 210 (5,3 %) på en annen SMP.
+Andelen stiger med størrelsen: 71,3 % av selskapene uten registrerte ansatte og 94,4 % av
+dem med 50 eller flere.
+
+**Hva tallet ikke sier.** DNS viser at selskapet er registrert, ikke at det kan ta imot
+akkurat faktura. Tallet gjelder bare aksjeselskaper i Merverdiavgiftsregisteret, ikke alle
+bokføringspliktige. Og selskaper melder seg inn og ut hele tiden, så forskjellen fra
+desember til januar kan ikke uten videre kalles en virkning av plikten.
+
+**Hva som gjelder** (kilder lest 2026-12-24, mer under [Rettslig grunnlag](#rettslig-grunnlag)):
+
+- **Sende: fra 1. januar 2027**, til bokføringspliktige kjøpere «som er registrert i
+  ELMA-registeret eller et annet tilsvarende register (SMP) som er godkjent av
+  Peppol-nettverket»
+  ([Skattedirektoratet, 2026-12-01](https://www.skatteetaten.no/rettskilder/type/uttalelser/uttalelser/krav-til-a-utstede-elektronisk-faktura-fra-1.-januar-2027--sporsmal-og-svar/)).
+- **Motta: innen 1. januar 2030.** Plikten «må oppfylles innen 1. januar 2030»
+  ([forskrift fra Finansdepartementet, 2026-09-25](https://www.regjeringen.no/no/dokumenter/forskrift-om-overgangsregel-til-lov-19.-juni-2026-nr.-39-om-endringer-i-bokforingsloven-og-enkelte-andre-lover-pa-finansmarkedsomradet-pliktig-digital-bokforing-og-e-fakturering-mv/id3173726/)).
+
+Ingen må altså registrere seg som mottaker ved nyttår. Derfor kan endringen bli liten.
+
+Utvalg, svar per organisasjonsnummer (uten navn og kontaktopplysninger) og sammendrag ligger
+i [`data/foer-og-etter/`](data/foer-og-etter/). Ny måling av det samme utvalget:
+
+```bash
+efaktura-radar foer-etter maal etter          # måler, sammenligner parvis, overskriver aldri
+efaktura-radar foer-etter stabilitet etter    # gjentar 300 via en annen navnetjener
+```
+
+<details>
+<summary>Andel per størrelse, trekning, kontroller og feilhåndtering</summary>
+
+| Registrerte ansatte | Selskaper i utvalget | Registrert i Peppol | 95 % intervall |
+|---|---|---|---|
+| ingen | 2 116 | 71,3 % | 69,3 til 73,2 % |
+| 1–4 | 1 611 | 79,3 % | 77,2 til 81,2 % |
+| 5–9 | 541 | 90,8 % | 88,0 til 92,9 % |
+| 10–49 | 606 | 93,2 % | 91,0 til 95,0 % |
+| 50 eller flere | 126 | 94,4 % | 89,0 til 97,3 % |
+
+- **Trekning:** enkelt tilfeldig utvalg med fast seed (20261224) fra sorterte
+  organisasjonsnumre. `foer-etter trekk` gir samme utvalg fra samme registerfil.
+  Sjekksummer for fila og populasjonen står i `utvalg.json`.
+- **Populasjon:** fila har 222 603 aksjeselskaper i Merverdiavgiftsregisteret. 1 350 er
+  konkurs eller under avvikling eller oppløsning og er tatt ut. Registerets API viste
+  222 572 samme dag ca. kl. 13.20. De 31 som skiller, var slettet fra registeret etter at fila ble laget.
+- **Feil er aldri et nei.** Bare et ekte NXDOMAIN teller som «ikke registrert». Tidsavbrudd
+  prøves på nytt og lagres ellers som ukjent, utenfor andelen. I denne målingen var det ingen.
+- **Kontroller:** de 38 selskapene radaren følger, ga samme status som sist (31 registrert,
+  7 ikke). Tilfeldige navn som ikke finnes, ga ekte NXDOMAIN. Stemmer ikke kontrollene,
+  lagres ingenting.
+- **Stabilitet:** 300 tilfeldige av de 5 000 ble slått opp på nytt 11 minutter senere via en
+  annen navnetjener. Alle 300 ga samme svar.
+- **Intervaller:** Wilson for andelene, Bonett og Price (2012) for den parvise endringen.
+- **Kilde:** Inneholder data under norsk lisens for offentlige data (NLOD) tilgjengeliggjort
+  av Brønnøysundregistrene.
+
+</details>
+
+## Status
+
+**Verifisert live 2026-07-27, i drift siden.** 152 enhetstester grønne, ruff og
 mypy strict rene, hele kjeden kjørt ende-til-ende mot ekte DNS på 38 reelle
 Oslo-selskaper.
 
@@ -17,8 +93,8 @@ feil eller forkastet kjøring. SMP-svaret er lest og tolket for alle 32 som kan 
 første runde er tre statusendringer fanget: to nye registreringer og én avregistrering.
 `pytest -m live` er fortsatt den raske sjekken lokalt.
 
-Spiken avsluttes i januar 2027. Rundene går over nyttår, så overgangen til plikten
-kommer med i historikken, og deretter arkiveres repoet.
+Spiken avsluttes når etter-målingen er tatt i slutten av januar 2027. Rundene går over
+nyttår, så overgangen til plikten kommer med i historikken, og deretter arkiveres repoet.
 
 ---
 
@@ -92,7 +168,7 @@ $ efaktura-radar status --db radar.db --byra "Nordvik Regnskap AS"
 Tester:
 
 ```bash
-pytest -m "not live"   # 116 tester, ingen nettverk
+pytest -m "not live"   # 152 tester, ingen nettverk
 pytest -m live         # krever DNS
 ruff check . && mypy
 ```
@@ -142,7 +218,7 @@ regnskapsbyrå fakturerer — er dekningen 82 %.
 Så «hvem av kundene dine kan ta imot EHF?» er ikke en krise. Svaret er stort
 sett ja. Det verdifulle spørsmålet snur:
 
-- **Hvem kan *ikke*** — de 18 % som vil brekke sendeplikt-flyten fra nyttår.
+- **Hvem kan *ikke*** — de 18 % som fortsatt må faktureres på en annen måte etter nyttår.
 - **Hva endrer seg** — hvilke av mine 200 klienters 5 000 motparter skiftet
   status denne måneden. Det er abonnementet, og tidsserien kan ikke
   rekonstrueres i ettertid. Det er hele argumentet for å begynne å samle nå.
@@ -166,15 +242,18 @@ Men **forarbeidene til loven navngir ELMA spesifikt**. Prop. 44 L kap. 3.4:
 > registrert i Elektronisk mottakerregister (ELMA)**, og som dermed kan motta
 > e-faktura.»
 
-Selve lovteksten nevner verken ELMA eller Peppol — § 10 annet ledd er en
-ubetinget plikt, og ELMA-avgrensningen hviler på forarbeider pluss en forskrift
-som ennå ikke er skrevet. En virksomhet som er fullt nåbar via en kommersiell
-SMP faller altså utenfor forarbeidenes ordlyd.
+Selve lovteksten nevner verken ELMA eller Peppol, og i juli 2026 var det derfor
+uklart om en virksomhet på en annen SMP var omfattet.
 
-Det er et uavklart juridisk punkt, og kommersielt er det det mest interessante
-i hele analysen: **ingen kan i dag svare på hvilke av kundene dine som ligger
-på ELMA kontra en annen SMP.** Digdir la ned søket sitt i februar 2025 og ba
-folk la være å bruke datasettet. `SmlResult.on_elma` svarer på det.
+**Avklart 2026-12-01.** Skattedirektoratet skriver at sendeplikten gjelder overfor
+bokføringspliktige «som er registrert i ELMA-registeret eller et annet tilsvarende
+register (SMP) som er godkjent av Peppol-nettverket»
+([kilde](https://www.skatteetaten.no/rettskilder/type/uttalelser/uttalelser/krav-til-a-utstede-elektronisk-faktura-fra-1.-januar-2027--sporsmal-og-svar/)).
+Skillet mellom ELMA og andre SMP-er avgjør altså ikke om plikten gjelder.
+
+Det avgjør fortsatt hvor man må lete: Digdir la ned søket sitt i februar 2025 og ba
+folk la være å bruke datasettet. `SmlResult.on_elma` viser hvor et selskap ligger.
+I målingen over lå 5,3 % av de registrerte på en annen SMP enn ELMA.
 
 ### 4. Markedet: enkeltoppslag er gratis overalt, bulk finnes ikke
 
@@ -251,7 +330,7 @@ Testfilen er skrevet rundt dette: de viktigste testene sjekker at endringer
 |---|---|---|
 | `avregistrert` | **ja** | Kunden kan ikke lenger motta. Sendeplikt-flyten brekker |
 | `mistet_fakturastotte` | **ja** | Fortsatt i Peppol, men ikke for faktura |
-| `forlot_elma` | **ja** | Nåbar, men utenfor forarbeidenes ordlyd |
+| `forlot_elma` | **ja** | Nåbar via en annen SMP. Plikten gjelder fortsatt, se funn 3 |
 | `registrert` | nei | God nyhet — nå må dere sende EHF hit |
 | `byttet_smp` / `kom_til_elma` | nei | Månedsrapport |
 
@@ -268,7 +347,8 @@ Testfilen er skrevet rundt dette: de viktigste testene sjekker at endringer
 | `store.py` | SQLite, append-only endringslogg, dekning og historikk |
 | `notify.py` | Hastevarsel og ukesdigest. SMTP, webhook eller konsoll |
 | `monitor.py` | Kjøreløkka og digesten. Dette er det cron kaller |
-| `cli.py` | `sjekk`, `batch`, `folg`, `kjor`, `varsle`, `berik`, `eksport`, `endringer`, `status` |
+| `panel.py` | Før- og etter-målingen: utvalg, oppslag, intervaller og parvis sammenligning |
+| `cli.py` | `sjekk`, `batch`, `folg`, `kjor`, `varsle`, `berik`, `eksport`, `endringer`, `status`, `foer-etter` |
 
 ### To fallgruver koden håndterer
 
@@ -424,7 +504,9 @@ er bevisst utenfor CI — de treffer tredjeparts infrastruktur.
 | Sanksjon | **19.06.2026, lov nr. 39** |
 | Ikrafttredelse | **01.01.2027** for §§ 3, 10, 11, 13 — fastsatt ved kgl.res., ikke bare varslet |
 | Digital bokføring | 01.01.2030 (§ 7 fjerde ledd) |
-| Forskrift | Ikke gitt. Skattedirektoratets utredningsfrist **15.12.2026** |
+| Overgangsregel | Finansdepartementet, 25.09.2026: mottaksplikten «må oppfylles innen 1. januar 2030» |
+| Forskrift | Skattedirektoratet, **29.09.2026, nr. 1933**: format, unntak og overgangsregel |
+| Uttalelser | Skattedirektoratet, 30.09.2026 (forskriften) og 01.12.2026 (spørsmål og svar) |
 
 Bokføringsloven § 10 nytt annet ledd:
 
@@ -433,13 +515,34 @@ Bokføringsloven § 10 nytt annet ledd:
 > kjøp av varer og tjenester fra andre bokføringspliktige skal tilsvarende
 > mottas i elektronisk fakturaformat.»
 
-Unntak: omsetning under 50 000 kr, visse konkursbo, finanssektoren, salg til
-forbrukere, kontantsalg.
+**Hva som gjelder når** (sjekket mot kildene 2026-12-24):
 
-**Åpne punkter:** forskriften finnes ikke ennå — format, ELMA-vilkåret, unntak
-og overgangsregler ligger alle der. Mottaksplikten er dessuten i reell spenning
-mellom kilder: kgl.res. lister § 10 samlet fra 01.01.2027, mens Prop. 44 L sier
-mottaksplikt fra 2030 med overgangsregler som ennå ikke er skrevet.
+| Fra | Hva |
+|---|---|
+| 01.01.2027 | Bokføringspliktige skal **sende** e-faktura til bokføringspliktige kjøpere som er registrert i ELMA eller en annen Peppol-godkjent SMP |
+| 01.01.2028 | Kjøperens organisasjonsnummer skal alltid stå i salgsdokumentet når kjøperen er bokføringspliktig |
+| 01.01.2030 | Bokføringspliktige skal kunne **motta** e-faktura og bokføre i et elektronisk regnskapssystem |
+
+**Format:** EHF Fakturering, Peppol BIS Billing, EHF Selvfakturering og Peppol BIS
+Self-Billing, versjon 3.0 eller nyere (bokføringsforskriften § 5-2-9). Fra 1. januar 2027
+til 31. desember 2029 «kan partene likevel avtale å bruke et annet elektronisk
+fakturaformat», for eksempel EDIFACT eller E2B. PDF regnes ikke som e-faktura.
+
+**Unntak i forskriften:**
+
+- **Omsetning på 50 000 kroner eller mindre** (§ 1-2): unntatt fra å motta. Må bare sende
+  e-faktura hvis faktureringssystemet har den funksjonen. Unntaket gjelder ikke den som er
+  regnskapspliktig eller leverer mva-melding, så det treffer ikke selskapene i utvalget over.
+- **Konkursbo som ikke er næringsdrivende** (§ 1-1): unntatt fra å motta, ikke fra å sende.
+- **Salgsdokumenter for finansvirksomhet og for forsikring og pensjon** (§§ 8-13-2 og
+  8-14-2): unntatt fra kravet om e-faktura.
+
+Salg til privatpersoner og andre som ikke er bokføringspliktige, og kontantsalg, er ikke
+regulert av bestemmelsen (Prop. 44 L, merknadene til § 10).
+
+**Det som var åpent i juli, er avklart:** mottaksplikten kommer i 2030, ikke 2027, og
+registrering på en annen SMP enn ELMA teller også. Dette er en oppsummering av kildene i
+et hobbyprosjekt, ikke juridisk rådgivning.
 
 ---
 
@@ -447,6 +550,10 @@ mottaksplikt fra 2030 med overgangsregler som ennå ikke er skrevet.
 
 [Prop. 44 L (2025–2026)](https://www.regjeringen.no/contentassets/c0e0271bc56c43dc82575e4df33d0f39/no/pdfs/prp202520260044000dddpdfs.pdf) ·
 [Lovvedtak 52](https://www.stortinget.no/no/Saker-og-publikasjoner/Vedtak/Beslutninger/Lovvedtak/2025-2026/vedtak-202526-052/) ·
+[Endringsforskriften, 2026-09-29 nr. 1933](https://lovdata.no/dokument/LTI/forskrift/2026-09-29-1933) ·
+[Overgangsregel om mottak, 2026-09-25](https://www.regjeringen.no/no/dokumenter/forskrift-om-overgangsregel-til-lov-19.-juni-2026-nr.-39-om-endringer-i-bokforingsloven-og-enkelte-andre-lover-pa-finansmarkedsomradet-pliktig-digital-bokforing-og-e-fakturering-mv/id3173726/) ·
+[Skattedirektoratet om forskriften, 2026-09-30](https://www.skatteetaten.no/rettskilder/type/uttalelser/uttalelser/forskrifter-til-lovendringer-om-digital-bokforing-og-e-fakturering/) ·
+[Skattedirektoratet, spørsmål og svar, 2026-12-01](https://www.skatteetaten.no/rettskilder/type/uttalelser/uttalelser/krav-til-a-utstede-elektronisk-faktura-fra-1.-januar-2027--sporsmal-og-svar/) ·
 [Ikrafttredelse](https://www.regjeringen.no/no/aktuelt/nye-lovregler-om-e-fakturering-i-naringslivet-og-enkelte-andre-lovendringer-pa-finansmarkedsomradet-settes-i-kraft/id3166726/) ·
 [Rapport 2025/21](https://www.regjeringen.no/contentassets/46f37b195426473bbf1fdf64d7d47344/horingsnotat-vedlegg-samfunnsokonomisk-analyse.pdf) ·
 [PFUOI v4.4.0](https://docs.peppol.eu/edelivery/policies/Peppol-EDN-Policy-for-use-of-identifiers-4.4.0-2025-02-06.pdf) ·

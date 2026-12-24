@@ -18,10 +18,13 @@ Les `README.md`.
 - Rene DNS-runder overskriver ikke tidligere SMP-funn (dokumenttype-felter beholdes).
 - HTTP-feil er ERROR, ikke en observasjon. Hastevarsler markeres sendt straks etter
   sending, så en digest-feil ikke re-sender dem.
+- `data/foer-og-etter/` er før-bildet fra 2026-12-24 og kan ikke tas på nytt. Filene endres
+  eller slettes aldri. Etter-målingen: `efaktura-radar foer-etter maal etter` i slutten av
+  januar 2027, og repoet arkiveres først når den er tatt.
 
 ## Bygg / verifisering
 - Python 3.13; `dnspython` + `httpx`. `python -m venv .venv` → `pip install -e .`
-- `pytest -m "not live"` er standard (117 tester per 2026-11-29, ingen nettverk);
+- `pytest -m "not live"` er standard (152 tester per 2026-12-24, ingen nettverk);
   `pytest -m live` krever ekte DNS og kjøres bevisst/lokalt. HTTP-klientene mot Brreg/SMP
   er mock-testet i suiten og verifisert i driften (Actions-rundene, se README «Status»).
 - `ruff check .` og `mypy --strict` skal være rene. CI: `ci.yml`.
