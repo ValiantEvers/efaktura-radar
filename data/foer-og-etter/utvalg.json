@@ -1,0 +1,36 @@
+{
+  "population": "AS i Merverdiavgiftsregisteret, ikke konkurs, ikke under avvikling, ikke under tvangsavvikling eller tvangsoppløsning",
+  "source": "https://data.brreg.no/enhetsregisteret/api/enheter/lastned/csv",
+  "source_date": "2026-12-24T04:27:57+01:00",
+  "source_sha256": "b70fd7f85d0c3235b7bd5e3c4ff6a0988f0dc247a844ef7ac3a0cb9b09eb9683",
+  "rows_in_file": 1181248,
+  "as_in_vat_register": 222603,
+  "population_size": 221253,
+  "population_sha256": "a77ea46a8d4c3ac818c11e391c4816fe890eda61bd4c1c82eed733c8b72e5aa8",
+  "method": "random.Random(seed).sample(range(population_size), n) on sorted orgnr",
+  "seed": 20261224,
+  "n": 5000,
+  "by_size": {
+    "0": {
+      "population": 90640,
+      "sample": 2116
+    },
+    "1-4": {
+      "population": 74127,
+      "sample": 1611
+    },
+    "5-9": {
+      "population": 23431,
+      "sample": 541
+    },
+    "10-49": {
+      "population": 27683,
+      "sample": 606
+    },
+    "50+": {
+      "population": 5372,
+      "sample": 126
+    }
+  },
+  "drawn_at": "2026-12-24T12:26:46+00:00"
+}
