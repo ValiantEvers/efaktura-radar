@@ -19,7 +19,9 @@ import argparse
 import csv
 import sys
 from collections import Counter
+from collections.abc import Mapping
 from pathlib import Path
+from typing import Any
 
 from .brreg import ATTRIBUTION, enrich_store
 from .check import Status, check, check_many
@@ -30,10 +32,12 @@ from .panel import (
     DEFAULT_DIR,
     DEFAULT_SAMPLE_SIZE,
     DEFAULT_SEED,
+    EXIT_REASONS,
     MAIN_NAMESERVERS,
     SECOND_NAMESERVERS,
     PanelError,
     run_draw,
+    run_exits,
     run_round,
     run_stability,
 )
@@ -274,7 +278,13 @@ def _cmd_status(args: argparse.Namespace) -> int:
 
 
 def _percent(share: float) -> str:
-    return f"{share * 100:.1f}".replace(".", ",")
+    # Adding zero turns -0.0 into 0.0, so a tiny fall is not printed as "-0,0".
+    return f"{round(share * 100, 1) + 0.0:.1f}".replace(".", ",")
+
+
+def _interval(bounds: tuple[float, float]) -> str:
+    low, high = bounds
+    return f"95 % intervall {_percent(low)} til {_percent(high)}"
 
 
 def _cmd_foer_etter(args: argparse.Namespace) -> int:
@@ -306,21 +316,31 @@ def _step_maal(args: argparse.Namespace) -> int:
         nameservers=args.navnetjener,
         workers=args.parallell,
     )
-    low, high = summary["ci95"]
     print(
         f"Registrert i Peppol: {_percent(summary['share'])} % "
-        f"(95 % intervall {_percent(low)} til {_percent(high)}), "
+        f"({_interval(summary['ci95'])}), "
         f"{summary['registered']} av {summary['registered'] + summary['not_registered']}. "
         f"Ukjent: {summary['unknown']}."
     )
     paired = summary.get("comparison")
     if paired:
-        low, high = paired["change_ci95"]
         print(
             f"Endring for de samme selskapene: {_percent(paired['change'])} prosentpoeng "
-            f"(95 % intervall {_percent(low)} til {_percent(high)}). "
+            f"({_interval(paired['change_ci95'])}). "
             f"Nye: {paired['new']}, tapt: {paired['lost']}, uendret: "
             f"{paired['unchanged_registered'] + paired['unchanged_not_registered']}."
+        )
+    control = summary["controls"]
+    print(
+        f"Kontroller mot radaren: {control['known_registered_confirmed']} av "
+        f"{control['known_registered']} registrerte og "
+        f"{control['known_not_registered_confirmed']} av {control['known_not_registered']} "
+        f"uregistrerte ga samme svar. Ukjent: {control['unknown']}."
+    )
+    if control["newly_registered"]:
+        print(
+            f"Merk: {control['newly_registered']} av kontrollene som ikke var i Peppol, er der "
+            "nå. De kan ha meldt seg inn, så målingen er lagret. Se om neste radarrunde er enig."
         )
     return 0
 
@@ -333,6 +353,44 @@ def _step_stabilitet(args: argparse.Namespace) -> int:
         f"{summary['same']} av {summary['n']} ga samme svar, {summary['different']} ulikt, "
         f"{summary['unknown']} ukjent."
     )
+    return 0
+
+
+def _reasons(counts: Mapping[str, int]) -> str:
+    listed = ", ".join(f"{EXIT_REASONS[key]} {n}" for key, n in counts.items() if n)
+    return f" ({listed})" if listed else ""
+
+
+def _step_frafall(args: argparse.Namespace) -> int:
+    summary = run_exits(
+        args.register, args.mappe, source_date=args.registerdato, other_day=args.annen_dag
+    )
+
+    def line(label: str, figures: Mapping[str, Any]) -> str:
+        after, paired = figures["after"], figures["paired"]
+        return (
+            f"{label}: {_percent(figures['before']['share'])} % før, "
+            f"{_percent(after['share'])} % etter ({_interval(after['ci95'])}), "
+            f"{after['registered']} av {after['registered'] + after['not_registered']}. "
+            f"Endring {_percent(paired['change'])} prosentpoeng "
+            f"({_interval(paired['change_ci95'])})."
+        )
+
+    print(line("Alle som ble trukket", summary["all_drawn"]))
+    if summary["still_qualify"]["paired"]["pairs"]:
+        print(line("Fortsatt i populasjonen", summary["still_qualify"]))
+    gone, lost = summary["no_longer_qualify"], summary["deregistered"]
+    print(f"Ute av populasjonen: {gone['n']}{_reasons(gone['reasons'])}.")
+    print(
+        f"Avregistrert fra Peppol: {lost['n']}. Av dem er {lost['no_longer_qualify']} "
+        f"ute av populasjonen{_reasons(lost['reasons'])}."
+    )
+    if days := summary["days_from_measurement"]:
+        print(
+            f"Merk: registerfila er fra {summary['source_date']}, {abs(days)} "
+            f"{'dag' if abs(days) == 1 else 'dager'} {'etter' if days > 0 else 'før'} målingen. "
+            "De skal være fra samme dag."
+        )
     return 0
 
 
@@ -432,6 +490,15 @@ def main(argv: list[str] | None = None) -> int:
     again.add_argument("--antall", type=int, default=300)
     again.add_argument("--navnetjener", nargs="+", default=list(SECOND_NAMESERVERS))
     again.set_defaults(steg=_step_stabilitet)
+
+    exits = _step("frafall", "tallet for dem som fortsatt oppfyller kravene til utvalget")
+    exits.add_argument("--register", type=Path, required=True, help="ny enheter.csv.gz fra Brreg")
+    exits.add_argument("--registerdato", required=True, help="når registerfila ble publisert")
+    exits.add_argument(
+        "--annen-dag", action="store_true",
+        help="godta en registerfil fra en annen dag enn målingen",
+    )
+    exits.set_defaults(steg=_step_frafall)
 
     args = parser.parse_args(argv)
     return int(args.func(args))

@@ -19,27 +19,50 @@ Les `README.md`.
 - HTTP-feil er ERROR, ikke en observasjon. Hastevarsler markeres sendt straks etter
   sending, så en digest-feil ikke re-sender dem.
 - `data/foer-og-etter/` er før-bildet fra 2026-12-24 og kan ikke tas på nytt. Filene endres
-  eller slettes aldri.
+  eller slettes aldri. Unntaket er `frafall.json`: den er regnet ut, ikke målt (se steg 2).
 
-## Før og etter: det som gjenstår (kjøres fra repo-rota)
+## Før og etter: det som gjenstår
+Kjøres fra repo-rota, i Git Bash eller PowerShell. Kjør `git pull --rebase` først, så
+`data/status.csv` (kontrollene) er fra siste radarrunde. Stopper en kommando (kode 3), er
+ingenting lagret med mindre meldingen sier noe annet. Rett feilen og kjør den på nytt samme dag.
+Blir en kommando avbrutt midt i lagringen, er svarene hele, men noen filer kan mangle det riktige
+navnet. Neste kommando sier da hvilke `.tmp`-filer som skal hete hva. `git status` viser dem ikke.
+
 1. **30. eller 31. desember 2026, kontrollmåling.** Kan ikke tas senere: plikten gjelder fra
    2027-01-01.
-   `cp -r data/foer-og-etter data/foer-og-etter-kontroll`, så
-   `efaktura-radar foer-etter maal etter --mappe data/foer-og-etter-kontroll`.
-   Commit mappa, og bytt «planlagt» i README med resultatet. «etter» betyr her kontrollen.
-2. **Slutten av januar 2027, etter-måling.** `efaktura-radar foer-etter maal etter`, og minst
-   ti minutter senere `efaktura-radar foer-etter stabilitet etter`.
-3. **Samme dag: last ned registerfila** (`source` i `utvalg.json`). Adressen gir dagens
-   utgave, og fila sier ikke når et selskap gikk ut av Merverdiavgiftsregisteret. Bruk den til
-   tallet ved siden av hovedtallet, etter regelen «Selskaper som forsvinner» i README.
-   Regelen ble skrevet før svaret var kjent og endres ikke etterpå. Koden er ikke skrevet:
-   `read_frame` gir selskapene som fortsatt oppfyller kravene, og `compare` tar et mindre
-   utvalg når begge rundene kuttes likt.
-4. Arkiver repoet først når dette er pushet. Et arkivert repo kan bare leses.
+   ```
+   cp -r data/foer-og-etter data/foer-og-etter-kontroll
+   .venv/Scripts/efaktura-radar foer-etter maal etter --mappe data/foer-og-etter-kontroll
+   ```
+   Kjør `cp` bare én gang. «etter» betyr her kontrollen. Glemmer du `--mappe`, havner svaret der
+   januar-målingen skal ligge: flytt da `etter.csv`, `etter.json` og `sammenligning.json` til
+   kontrollmappa. Commit mappa, og bytt «planlagt» i README med resultatet.
+2. **Slutten av januar 2027, etter-måling. Alt samme dag.** Registerfila er på rundt 155 MB, og
+   adressen gir alltid dagens utgave. Den sier ikke når et selskap gikk ut av
+   Merverdiavgiftsregisteret, så den kan ikke hentes senere.
+   ```
+   .venv/Scripts/efaktura-radar foer-etter maal etter
+   curl.exe -f -D - -o enheter-januar.csv.gz https://data.brreg.no/enhetsregisteret/api/enheter/lastned/csv
+   ```
+   Datoen til `--registerdato` står i filnavnet i svaret fra `curl` (`content-disposition`).
+   Sett den inn for ÅÅÅÅ-MM-DD:
+   ```
+   .venv/Scripts/efaktura-radar foer-etter frafall --register enheter-januar.csv.gz --registerdato ÅÅÅÅ-MM-DD
+   .venv/Scripts/efaktura-radar foer-etter stabilitet etter
+   ```
+   `frafall` stopper hvis datoen er en annen enn måledagen. Er fila virkelig fra en annen dag,
+   legg til `--annen-dag`. Ble `frafall.json` regnet ut med feil dato eller fil, kan den slettes
+   og regnes ut på nytt så lenge registerfila finnes. `stabilitet` nekter til det er gått ti
+   minutter siden målingen. Registerfila er i `.gitignore`; slett den når alt er pushet.
+3. **Skriv resultatet i README:** hovedtallet er `all_drawn` i `frafall.json`, og tallet ved
+   siden av er `still_qualify`, etter regelen «Selskaper som forsvinner». Regelen og rekkefølgen
+   på grunnene ble bestemt før svaret var kjent og endres ikke etterpå.
+4. Kjør testene (de regner også over de nye filene), og commit `data/`.
+5. Arkiver repoet først når dette er pushet. Et arkivert repo kan bare leses.
 
 ## Bygg / verifisering
 - Python 3.13; `dnspython` + `httpx`. `python -m venv .venv` → `pip install -e .`
-- `pytest -m "not live"` er standard (152 tester per 2026-12-24, ingen nettverk);
+- `pytest -m "not live"` er standard (183 tester per 2026-12-25, ingen nettverk);
   `pytest -m live` krever ekte DNS og kjøres bevisst/lokalt. HTTP-klientene mot Brreg/SMP
   er mock-testet i suiten og verifisert i driften (Actions-rundene, se README «Status»).
 - `ruff check .` og `mypy --strict` skal være rene. CI: `ci.yml`.

@@ -14,7 +14,8 @@ Hvor mange kan det, før og etter?
 | | Registrert i Peppol | 95 % intervall |
 |---|---|---|
 | **Før**, målt 2026-12-24 | **79,2 %** (3 961 av 5 000) | 78,1 til 80,3 % |
-| **Etter** | måles i slutten av januar 2027 | |
+| **Etter**, alle 5 000 (hovedtallet) | måles i slutten av januar 2027 | |
+| **Etter**, bare dem som fortsatt oppfyller kravene | måles samme dag | |
 
 **Slik er det målt.** Utvalget er 5 000 tilfeldige aksjeselskaper som står i
 Merverdiavgiftsregisteret og ikke er konkurs eller under avvikling eller oppløsning. De er
@@ -44,6 +45,13 @@ kontrollmålingen, ikke januar.
 - **Ved siden av** vises tallet for bare dem som fortsatt oppfyller kravene til utvalget i
   januar. Der står det også hvor mange av de avregistrerte som ikke lenger oppfyller dem.
 
+`foer-etter frafall` regner ut det andre tallet fra en ny registerfil fra måledagen. Et
+selskap som ikke står i fila, er slettet. Hvert selskap telles én gang, under den første
+grunnen som passer: slettet, konkurs, under avvikling, under tvangsavvikling eller
+tvangsoppløsning, ute av Merverdiavgiftsregisteret, ikke lenger aksjeselskap. Rekkefølgen er
+bestemt 2026-12-24 og har noe å si: av 3 096 aksjeselskaper som er konkurs i registerfila fra
+den dagen, står bare 11 fortsatt i Merverdiavgiftsregisteret. Bare antall lagres.
+
 Utslaget er trolig lite. I registerfila fra 2026-12-24 har 312 av de 222 603 selskapene
 begynt avvikling de siste 30 dagene. Det svarer til rundt 7 av 5 000 i måneden. Konkurser,
 fusjoner og utmeldinger fra Merverdiavgiftsregisteret kommer i tillegg og er ikke anslått.
@@ -64,7 +72,8 @@ i [`data/foer-og-etter/`](data/foer-og-etter/). Ny måling av det samme utvalget
 
 ```bash
 efaktura-radar foer-etter maal etter          # måler, sammenligner parvis, overskriver aldri
-efaktura-radar foer-etter stabilitet etter    # gjentar 300 via en annen navnetjener
+efaktura-radar foer-etter stabilitet etter    # gjentar 300 via en annen navnetjener, minst ti minutter senere
+efaktura-radar foer-etter frafall --register enheter-januar.csv.gz --registerdato ÅÅÅÅ-MM-DD
 ```
 
 <details>
@@ -86,9 +95,13 @@ efaktura-radar foer-etter stabilitet etter    # gjentar 300 via en annen navnetj
   222 572 samme dag ca. kl. 13.20. De 31 som skiller, var slettet fra registeret etter at fila ble laget.
 - **Feil er aldri et nei.** Bare et ekte NXDOMAIN teller som «ikke registrert». Tidsavbrudd
   prøves på nytt og lagres ellers som ukjent, utenfor andelen. I denne målingen var det ingen.
+  Feiler mer enn 2 % av oppslagene, stopper runden med en gang.
 - **Kontroller:** de 38 selskapene radaren følger, ga samme status som sist (31 registrert,
   7 ikke). Tilfeldige navn som ikke finnes, ga ekte NXDOMAIN. Stemmer ikke kontrollene,
-  lagres ingenting.
+  lagres ingenting. Unntaket er en uregistrert kontroll som har meldt seg inn siden sist. Det
+  kan være ekte, så det blir meldt, men stopper ikke målingen.
+- **Filer:** svarene får det endelige navnet sitt først når alle filene er skrevet ferdig, og en
+  fil som finnes, blir aldri overskrevet.
 - **Stabilitet:** 300 tilfeldige av de 5 000 ble slått opp på nytt 11 minutter senere via en
   annen navnetjener. Alle 300 ga samme svar.
 - **Intervaller:** Wilson for andelene, Bonett og Price (2012) for den parvise endringen.
@@ -99,7 +112,7 @@ efaktura-radar foer-etter stabilitet etter    # gjentar 300 via en annen navnetj
 
 ## Status
 
-**Verifisert live 2026-07-27, i drift siden.** 152 enhetstester grønne, ruff og
+**Verifisert live 2026-07-27, i drift siden.** 180 enhetstester grønne, ruff og
 mypy strict rene, hele kjeden kjørt ende-til-ende mot ekte DNS på 38 reelle
 Oslo-selskaper.
 
@@ -185,7 +198,7 @@ $ efaktura-radar status --db radar.db --byra "Nordvik Regnskap AS"
 Tester:
 
 ```bash
-pytest -m "not live"   # 152 tester, ingen nettverk
+pytest -m "not live"   # 180 tester, ingen nettverk
 pytest -m live         # krever DNS
 ruff check . && mypy
 ```

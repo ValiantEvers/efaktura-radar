@@ -14,3 +14,6 @@ __pycache__/
 *.db-wal
 *.db-shm
 run.log
+# Registerfila til «foer-etter frafall» (155 MB) og halvferdige målefiler.
+enheter*.csv.gz
+*.tmp
