@@ -1,0 +1,97 @@
+{
+  "before": "2026-12-24T12:27:00+00:00",
+  "after": "2026-12-30T14:47:48+00:00",
+  "pairs": 5000,
+  "excluded_unknown": 0,
+  "new": 8,
+  "lost": 1,
+  "unchanged_registered": 3960,
+  "unchanged_not_registered": 1031,
+  "share_before": 0.7922,
+  "share_after": 0.7936,
+  "change": 0.0014,
+  "change_ci95": [
+    0.0001,
+    0.0027
+  ],
+  "moved_to_elma": 0,
+  "moved_from_elma": 1,
+  "by_size": {
+    "0": {
+      "pairs": 2116,
+      "excluded_unknown": 0,
+      "new": 5,
+      "lost": 0,
+      "unchanged_registered": 1509,
+      "unchanged_not_registered": 602,
+      "share_before": 0.7131,
+      "share_after": 0.7155,
+      "change": 0.0024,
+      "change_ci95": [
+        -0.0001,
+        0.0048
+      ]
+    },
+    "1-4": {
+      "pairs": 1611,
+      "excluded_unknown": 0,
+      "new": 2,
+      "lost": 1,
+      "unchanged_registered": 1276,
+      "unchanged_not_registered": 332,
+      "share_before": 0.7927,
+      "share_after": 0.7933,
+      "change": 0.0006,
+      "change_ci95": [
+        -0.0021,
+        0.0033
+      ]
+    },
+    "5-9": {
+      "pairs": 541,
+      "excluded_unknown": 0,
+      "new": 0,
+      "lost": 0,
+      "unchanged_registered": 491,
+      "unchanged_not_registered": 50,
+      "share_before": 0.9076,
+      "share_after": 0.9076,
+      "change": 0.0,
+      "change_ci95": [
+        -0.0051,
+        0.0051
+      ]
+    },
+    "10-49": {
+      "pairs": 606,
+      "excluded_unknown": 0,
+      "new": 1,
+      "lost": 0,
+      "unchanged_registered": 565,
+      "unchanged_not_registered": 40,
+      "share_before": 0.9323,
+      "share_after": 0.934,
+      "change": 0.0017,
+      "change_ci95": [
+        -0.0039,
+        0.0072
+      ]
+    },
+    "50+": {
+      "pairs": 126,
+      "excluded_unknown": 0,
+      "new": 0,
+      "lost": 0,
+      "unchanged_registered": 119,
+      "unchanged_not_registered": 7,
+      "share_before": 0.9444,
+      "share_after": 0.9444,
+      "change": 0.0,
+      "change_ci95": [
+        -0.0217,
+        0.0217
+      ]
+    }
+  },
+  "interval": "Bonett-Price adjusted Wald for paired shares, 95 %"
+}

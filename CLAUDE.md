@@ -28,15 +28,9 @@ ingenting lagret med mindre meldingen sier noe annet. Rett feilen og kjør den p
 Blir en kommando avbrutt midt i lagringen, er svarene hele, men noen filer kan mangle det riktige
 navnet. Neste kommando sier da hvilke `.tmp`-filer som skal hete hva. `git status` viser dem ikke.
 
-1. **30. eller 31. desember 2026, kontrollmåling.** Kan ikke tas senere: plikten gjelder fra
-   2027-01-01.
-   ```
-   cp -r data/foer-og-etter data/foer-og-etter-kontroll
-   .venv/Scripts/efaktura-radar foer-etter maal etter --mappe data/foer-og-etter-kontroll
-   ```
-   Kjør `cp` bare én gang. «etter» betyr her kontrollen. Glemmer du `--mappe`, havner svaret der
-   januar-målingen skal ligge: flytt da `etter.csv`, `etter.json` og `sammenligning.json` til
-   kontrollmappa. Commit mappa, og bytt «planlagt» i README med resultatet.
+1. **Kontrollmålingen er tatt 2026-12-30.** Den ligger i `data/foer-og-etter-kontroll/` og kan
+   ikke tas på nytt, så filene endres eller slettes aldri. «etter» betyr der kontrollen.
+   Resultatet står i README.
 2. **Slutten av januar 2027, etter-måling. Alt samme dag.** Registerfila er på rundt 155 MB, og
    adressen gir alltid dagens utgave. Den sier ikke når et selskap gikk ut av
    Merverdiavgiftsregisteret, så den kan ikke hentes senere.

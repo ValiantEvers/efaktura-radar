@@ -32,11 +32,17 @@ akkurat faktura. Tallet gjelder bare aksjeselskaper i Merverdiavgiftsregisteret,
 bokføringspliktige. Og selskaper melder seg inn og ut hele tiden, så forskjellen fra
 desember til januar kan ikke uten videre kalles en virkning av plikten.
 
-**Kontrollmåling før nyttår (planlagt).** De samme 5 000 skal slås opp én gang til 30. eller
-31. desember 2026, før plikten gjelder. Det viser hvor mye tallet flytter seg på en uke uten
-ny plikt. En uke i jula er ikke en vanlig måned, så det blir en pekepinn og ikke en fasit.
-Resultatet legges i `data/foer-og-etter-kontroll/`. I den mappa betyr «etter»
-kontrollmålingen, ikke januar.
+**Kontrollmåling før nyttår, 2026-12-30.** De samme 5 000 ble slått opp én gang til før plikten
+gjaldt, for å se hvor mye tallet flytter seg uten den. Etter seks dager var 3 968 registrert
+(79,4 %). Åtte selskaper var kommet til og ett var borte: 0,14 prosentpoeng opp (95 % intervall
+0,01 til 0,27). Alle oppslag ga et svar, og endringene er bekreftet hos to andre navnetjenere.
+
+Fortsetter det i samme takt til 27. januar, stiger tallet rundt 0,8 prosentpoeng (0,1 til 1,5)
+uten at plikten har virket. En mindre økning enn det sier altså lite. Anslaget er grovt: det
+bygger på ni endringer i en juleuke, og noen kan ha meldt seg inn fordi plikten nærmet seg.
+
+Svarene ligger i `data/foer-og-etter-kontroll/`. I den mappa betyr «etter» kontrollmålingen,
+ikke januar.
 
 **Selskaper som forsvinner.** Regelen er skrevet 2026-12-24, før svaret er kjent:
 

@@ -1,0 +1,103 @@
+{
+  "round": "foer",
+  "started_at": "2026-12-24T12:27:00+00:00",
+  "finished_at": "2026-12-24T12:27:06+00:00",
+  "method": "DNS (NAPTR) against Peppol SML, no SMP lookup",
+  "zone": "participant.sml.prod.tech.peppol.org",
+  "nameservers": [
+    "8.8.8.8",
+    "8.8.4.4"
+  ],
+  "seed": 20261224,
+  "source": "https://data.brreg.no/enhetsregisteret/api/enheter/lastned/csv",
+  "source_date": "2026-12-24T04:27:57+01:00",
+  "population_size": 221253,
+  "n": 5000,
+  "registered": 3961,
+  "not_registered": 1039,
+  "unknown": 0,
+  "share": 0.7922,
+  "ci95": [
+    0.7807,
+    0.8032
+  ],
+  "smp": {
+    "elma": 3751,
+    "other": 210,
+    "unreadable": 0,
+    "elma_share_of_registered": {
+      "share": 0.947,
+      "ci95": [
+        0.9396,
+        0.9535
+      ]
+    }
+  },
+  "by_size": {
+    "0": {
+      "n": 2116,
+      "registered": 1509,
+      "not_registered": 607,
+      "unknown": 0,
+      "share": 0.7131,
+      "ci95": [
+        0.6935,
+        0.732
+      ]
+    },
+    "1-4": {
+      "n": 1611,
+      "registered": 1277,
+      "not_registered": 334,
+      "unknown": 0,
+      "share": 0.7927,
+      "ci95": [
+        0.7722,
+        0.8118
+      ]
+    },
+    "5-9": {
+      "n": 541,
+      "registered": 491,
+      "not_registered": 50,
+      "unknown": 0,
+      "share": 0.9076,
+      "ci95": [
+        0.8802,
+        0.9292
+      ]
+    },
+    "10-49": {
+      "n": 606,
+      "registered": 565,
+      "not_registered": 41,
+      "unknown": 0,
+      "share": 0.9323,
+      "ci95": [
+        0.9095,
+        0.9497
+      ]
+    },
+    "50+": {
+      "n": 126,
+      "registered": 119,
+      "not_registered": 7,
+      "unknown": 0,
+      "share": 0.9444,
+      "ci95": [
+        0.8898,
+        0.9728
+      ]
+    }
+  },
+  "errors": {},
+  "needed_retry": 0,
+  "interval": "Wilson, 95 %, unknown left out",
+  "controls": {
+    "known_registered": 31,
+    "known_registered_confirmed": 31,
+    "known_not_registered": 7,
+    "known_not_registered_confirmed": 7,
+    "unknown": 0
+  }
+}
